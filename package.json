@@ -1,0 +1,85 @@
+{
+  "name": "@dreamfactory/create",
+  "version": "0.1.0",
+  "description": "Zero-friction DreamFactory setup: Spin up governed database APIs with MCP integration for Claude AI in minutes. Supports 25+ databases with field-level RBAC, identity passthrough, and audit logging.",
+  "type": "module",
+  "bin": {
+    "create-dreamfactory": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "prepublishOnly": "npm run build",
+    "test": "echo \"Tests coming soon\" && exit 0"
+  },
+  "keywords": [
+    "dreamfactory",
+    "database-api",
+    "rest-api",
+    "postgresql",
+    "mysql",
+    "mongodb",
+    "oracle",
+    "sql-server",
+    "snowflake",
+    "claude",
+    "claude-desktop",
+    "mcp",
+    "model-context-protocol",
+    "ai-agent",
+    "ai-database",
+    "llm-database",
+    "llm-tools",
+    "chatgpt-database",
+    "rbac",
+    "field-level-security",
+    "database-governance",
+    "pii-protection",
+    "sql-injection-prevention",
+    "api-gateway",
+    "database-proxy",
+    "secure-database-access",
+    "audit-logging",
+    "identity-passthrough",
+    "low-code",
+    "self-hosted",
+    "docker",
+    "docker-compose",
+    "quickstart",
+    "scaffolding",
+    "ai-security",
+    "prompt-injection-protection"
+  ],
+  "author": "DreamFactory Software, Inc.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dreamfactorysoftware/create-dreamfactory.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dreamfactorysoftware/create-dreamfactory/issues"
+  },
+  "homepage": "https://github.com/dreamfactorysoftware/create-dreamfactory#readme",
+  "dependencies": {
+    "@inquirer/prompts": "^7.0.0",
+    "commander": "^13.0.0",
+    "chalk": "^5.3.0",
+    "ora": "^8.1.0",
+    "execa": "^9.5.0",
+    "fs-extra": "^11.2.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/fs-extra": "^11.0.4",
+    "typescript": "^5.7.0",
+    "tsx": "^4.20.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,103 @@
+# DreamFactory Project
+
+This DreamFactory instance was created with `@dreamfactory/create`.
+
+## Quick Start
+
+Your DreamFactory instance is running at:
+- **URL:** http://localhost:{{PORT}}
+- **Admin Email:** {{ADMIN_EMAIL}}
+- **Admin Password:** (stored in `.env` file)
+
+## What's Included
+
+- ✅ DreamFactory OSS with REST API generation
+- ✅ MySQL system database
+- ✅ Redis caching layer
+{{DEMO_TEXT}}- ✅ MCP daemon for Claude AI integration
+- ✅ Pre-configured security and RBAC
+
+## Managing Your Instance
+
+### Start Services
+```bash
+docker-compose up -d
+```
+
+### Stop Services
+```bash
+docker-compose down
+```
+
+### View Logs
+```bash
+docker-compose logs -f web
+```
+
+### Restart After Changes
+```bash
+docker-compose restart web
+```
+
+## Next Steps
+
+1. **Explore the Admin Interface**
+   - Open http://localhost:{{PORT}}
+   - Log in with your admin credentials
+   - Create API services for your databases
+
+2. **Connect to Your Databases**
+   - Navigate to Services tab
+   - Create new database service (PostgreSQL, MySQL, MongoDB, etc.)
+   - Configure connection details
+
+3. **Set Up RBAC**
+   - Create roles with specific permissions
+   - Assign roles to API keys or users
+   - Configure field-level access controls
+
+{{CLAUDE_TEXT}}
+
+## Documentation
+
+- [DreamFactory Documentation](https://guide.dreamfactory.com)
+- [REST API Documentation](http://localhost:{{PORT}}/api/v2/docs)
+- [See SETUP.md](./SETUP.md) for example queries
+
+## Troubleshooting
+
+### Services Won't Start
+```bash
+# Check Docker is running
+docker ps
+
+# Check logs
+docker-compose logs
+
+# Rebuild containers
+docker-compose down -v
+docker-compose up --build
+```
+
+### Can't Access Admin Interface
+- Verify port {{PORT}} is not in use
+- Check firewall settings
+- Ensure all containers are healthy: `docker-compose ps`
+
+### Reset Admin Password
+```bash
+docker-compose exec web php artisan df:admin:reset-password {{ADMIN_EMAIL}}
+```
+
+## Upgrade to Commercial
+
+Need enterprise features?
+
+**DreamFactory Commercial includes:**
+- Oracle, SQL Server, SAP HANA, Snowflake, IBM DB2 connectors
+- Active Directory / LDAP / SSO integration
+- Advanced RBAC with field-level encryption
+- Professional support & SLA
+- API analytics and rate limiting
+
+[Learn More](https://www.dreamfactory.com/commercial) | [Free Trial](https://www.dreamfactory.com/trial)

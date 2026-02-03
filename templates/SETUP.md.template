@@ -1,0 +1,154 @@
+# DreamFactory Setup Guide
+
+## Demo Database (Pagila)
+
+The Pagila database is a PostgreSQL port of the MySQL Sakila database, representing a DVD rental store with realistic data.
+
+### Schema Overview
+
+**Main Tables:**
+- `film` - Movie catalog (title, description, rating, rental_rate)
+- `actor` - Actor information
+- `customer` - Customer records (with PII fields)
+- `rental` - Rental transactions
+- `payment` - Payment records
+- `inventory` - Store inventory
+- `store` - Store locations
+- `staff` - Staff information
+
+### Example API Queries
+
+**Get All Films**
+```bash
+curl "http://localhost:{{PORT}}/api/v2/demo_db/_table/film?limit=10" \
+  -H "X-DreamFactory-API-Key: YOUR_API_KEY"
+```
+
+**Get Film Details with Actors**
+```bash
+curl "http://localhost:{{PORT}}/api/v2/demo_db/_table/film?related=film_actor_by_film_id,film_actor_by_film_id.actor_by_actor_id&limit=5" \
+  -H "X-DreamFactory-API-Key: YOUR_API_KEY"
+```
+
+**Search Films by Title**
+```bash
+curl "http://localhost:{{PORT}}/api/v2/demo_db/_table/film?filter=title%20LIKE%20%27%25love%25%27" \
+  -H "X-DreamFactory-API-Key: YOUR_API_KEY"
+```
+
+**Get Rental History**
+```bash
+curl "http://localhost:{{PORT}}/api/v2/demo_db/_table/rental?related=customer_by_customer_id,inventory_by_inventory_id&limit=10" \
+  -H "X-DreamFactory-API-Key: YOUR_API_KEY"
+```
+
+**Get Customer Count by City**
+```bash
+curl "http://localhost:{{PORT}}/api/v2/demo_db/_table/customer?group=address_by_address_id.city_by_city_id.city&count=customer_id" \
+  -H "X-DreamFactory-API-Key: YOUR_API_KEY"
+```
+
+## Claude AI Integration
+
+### Example Prompts
+
+Once Claude Desktop is configured with the MCP server, you can ask:
+
+**Schema Exploration:**
+- "Show me all tables in the demo database"
+- "What fields are in the film table?"
+- "Describe the relationship between films and actors"
+
+**Data Queries:**
+- "Show me the top 10 most rented films"
+- "List all PG-rated films"
+- "Get customer rental counts"
+- "Find films with 'love' in the title"
+
+**Aggregations:**
+- "What's the total revenue from rentals?"
+- "Count customers by city"
+- "Show average rental rates by film rating"
+
+### RBAC Demo
+
+The demo role blocks PII fields:
+- `customer.email` - Returns `null`
+- `customer.phone` - Returns `null`
+- `customer.address` - Returns `null`
+- `payment.amount` - Returns `null`
+
+**Test RBAC:**
+```bash
+# This query will return customer data but email/phone will be null
+curl "http://localhost:{{PORT}}/api/v2/demo_db/_table/customer?limit=5" \
+  -H "X-DreamFactory-API-Key: YOUR_API_KEY"
+```
+
+## Connecting Your Own Databases
+
+1. Navigate to **Services** in the admin interface
+2. Click **Create** and select your database type
+3. Enter connection details:
+   - Host: `your-db-host`
+   - Port: `5432` (PostgreSQL) or `3306` (MySQL)
+   - Database name
+   - Username & password
+4. Test the connection
+5. Save the service
+
+Your database is now accessible via:
+```
+http://localhost:{{PORT}}/api/v2/YOUR_SERVICE_NAME
+```
+
+## Security Best Practices
+
+1. **Change Default Passwords**
+   - Update admin password in production
+   - Rotate API keys regularly
+
+2. **Configure RBAC**
+   - Create role per use case
+   - Apply principle of least privilege
+   - Block PII fields for AI queries
+
+3. **Enable HTTPS**
+   - Use a reverse proxy (nginx, Caddy)
+   - Obtain SSL certificate
+   - Update DREAMFACTORY_URL in .env
+
+4. **Audit Logging**
+   - Review access logs regularly
+   - Monitor API usage patterns
+   - Set up alerts for suspicious activity
+
+## Advanced Configuration
+
+### Add More Services
+Edit `docker-compose.yml` to add:
+- PostgreSQL
+- MongoDB
+- Oracle (Commercial)
+- SQL Server (Commercial)
+
+### Environment Variables
+Edit `.env` to configure:
+- Database connections
+- Cache settings
+- Email (SMTP)
+- OAuth providers
+- CORS settings
+
+### Scale with Load Balancer
+See DreamFactory documentation for:
+- Multi-instance deployment
+- Redis session sharing
+- Database connection pooling
+
+## Support
+
+- [Documentation](https://guide.dreamfactory.com)
+- [Community Forum](https://community.dreamfactory.com)
+- [GitHub Issues](https://github.com/dreamfactorysoftware/dreamfactory/issues)
+- [Commercial Support](https://www.dreamfactory.com/support)

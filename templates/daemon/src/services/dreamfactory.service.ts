@@ -1,0 +1,315 @@
+export type DFAuthConfig = {
+  sessionToken: string;
+  apiKey?: string;
+};
+
+export class DreamFactoryService {
+  static async getTables(baseUrl: string, auth: DFAuthConfig): Promise<unknown> {
+    return this.request('GET', `${baseUrl}/_schema`, auth);
+  }
+
+  static async getTableSchema(tableName: string, baseUrl: string, auth: DFAuthConfig): Promise<unknown> {
+    return this.request('GET', `${baseUrl}/_schema/${encodeURIComponent(tableName)}`, auth);
+  }
+
+  static async getTableData(
+    baseUrl: string,
+    auth: DFAuthConfig,
+    options: Record<string, unknown> = {}
+  ): Promise<unknown> {
+    const params = new URLSearchParams();
+    const append = (key: string, value?: unknown) => {
+      if (value === undefined || value === null || value === '') {
+        return;
+      }
+      if (Array.isArray(value)) {
+        params.set(key, value.join(','));
+      } else {
+        params.set(key, String(value));
+      }
+    };
+
+    append('tableName', options.tableName);
+    append('fields', options.fields);
+    append('filter', options.filter);
+    append('offset', options.offset);
+    append('limit', options.limit);
+    append('order', options.order);
+    append('group', options.group);
+    append('continue', options.continue);
+    append('related', options.related);
+    append('count_only', options.countOnly);
+    append('include_count', options.includeCount);
+    append('include_schema', options.includeSchema);
+    append('ids', options.ids);
+
+    const url = `${baseUrl}/_table/${encodeURIComponent(String(options.tableName ?? ''))}`;
+    return this.request('GET', url, auth, params);
+  }
+
+  static async createRecords(
+    tableName: string,
+    baseUrl: string,
+    auth: DFAuthConfig,
+    records: Record<string, unknown>[],
+    options: Record<string, unknown> = {}
+  ): Promise<unknown> {
+    return this.request('POST', `${baseUrl}/_table/${encodeURIComponent(tableName)}`, auth, this.buildParams(options), {
+      resource: records
+    });
+  }
+
+  static async updateRecords(
+    tableName: string,
+    baseUrl: string,
+    auth: DFAuthConfig,
+    records: Record<string, unknown>[],
+    options: Record<string, unknown> = {}
+  ): Promise<unknown> {
+    return this.request('PATCH', `${baseUrl}/_table/${encodeURIComponent(tableName)}`, auth, this.buildParams(options), {
+      resource: records
+    });
+  }
+
+  static async deleteRecords(
+    tableName: string,
+    baseUrl: string,
+    auth: DFAuthConfig,
+    options: Record<string, unknown> = {}
+  ): Promise<unknown> {
+    return this.request('DELETE', `${baseUrl}/_table/${encodeURIComponent(tableName)}`, auth, this.buildParams(options));
+  }
+
+  static async getTableFields(tableName: string, baseUrl: string, auth: DFAuthConfig, refresh?: boolean): Promise<unknown> {
+    const params = new URLSearchParams();
+    if (refresh !== undefined) {
+      params.set('refresh', String(refresh));
+    }
+    return this.request('GET', `${baseUrl}/_schema/${encodeURIComponent(tableName)}/_field`, auth, params);
+  }
+
+  static async getTableRelationships(
+    tableName: string,
+    baseUrl: string,
+    auth: DFAuthConfig,
+    refresh?: boolean
+  ): Promise<unknown> {
+    const params = new URLSearchParams();
+    if (refresh !== undefined) {
+      params.set('refresh', String(refresh));
+    }
+    return this.request('GET', `${baseUrl}/_schema/${encodeURIComponent(tableName)}/_related`, auth, params);
+  }
+
+  static async getStoredProcedures(baseUrl: string, auth: DFAuthConfig): Promise<unknown> {
+    return this.request('GET', `${baseUrl}/_proc`, auth);
+  }
+
+  static async callStoredProcedure(
+    procedureName: string,
+    baseUrl: string,
+    auth: DFAuthConfig,
+    parameters?: Record<string, unknown>,
+    wrapper?: string,
+    returns?: string
+  ): Promise<unknown> {
+    const params = new URLSearchParams();
+    if (wrapper) params.set('wrapper', wrapper);
+    if (returns) params.set('returns', returns);
+    return this.request('POST', `${baseUrl}/_proc/${encodeURIComponent(procedureName)}`, auth, params, parameters ?? {});
+  }
+
+  static async getStoredFunctions(baseUrl: string, auth: DFAuthConfig): Promise<unknown> {
+    return this.request('GET', `${baseUrl}/_func`, auth);
+  }
+
+  static async callStoredFunction(
+    functionName: string,
+    baseUrl: string,
+    auth: DFAuthConfig,
+    parameters?: Record<string, unknown>,
+    returns?: string
+  ): Promise<unknown> {
+    const params = new URLSearchParams();
+    if (returns) params.set('returns', returns);
+    return this.request('POST', `${baseUrl}/_func/${encodeURIComponent(functionName)}`, auth, params, parameters ?? {});
+  }
+
+  static async getDatabaseResources(
+    baseUrl: string,
+    auth: DFAuthConfig,
+    options: Record<string, unknown> = {}
+  ): Promise<unknown> {
+    return this.request('GET', baseUrl, auth, this.buildParams(options));
+  }
+
+  /**
+   * Server-side aggregation: fetches all matching rows (paginated internally)
+   * and computes SUM, COUNT, AVG, MIN, MAX on specified fields.
+   */
+  static async aggregateData(
+    baseUrl: string,
+    auth: DFAuthConfig,
+    options: {
+      tableName: string;
+      aggregates: Array<{ function: string; field: string; alias?: string }>;
+      filter?: string;
+      groupBy?: string[];
+    }
+  ): Promise<unknown> {
+    const { tableName, aggregates, filter, groupBy } = options;
+    const PAGE_SIZE = 1000;
+
+    const neededFields = new Set<string>();
+    for (const agg of aggregates) {
+      if (agg.field && agg.field !== '*') neededFields.add(agg.field);
+    }
+    if (groupBy) {
+      for (const g of groupBy) neededFields.add(g);
+    }
+    const fieldsParam = neededFields.size > 0 ? Array.from(neededFields) : undefined;
+
+    let allRows: Record<string, unknown>[] = [];
+    let offset = 0;
+    let totalCount: number | null = null;
+
+    while (true) {
+      const params: Record<string, unknown> = { tableName, limit: PAGE_SIZE, offset };
+      if (fieldsParam) params.fields = fieldsParam;
+      if (filter) params.filter = filter;
+      if (offset === 0) params.includeCount = true;
+
+      const data = await this.getTableData(baseUrl, auth, params) as Record<string, unknown>;
+      const rows = (data?.resource ?? []) as Record<string, unknown>[];
+      if (totalCount === null && (data?.meta as Record<string, unknown>)?.count !== undefined) {
+        totalCount = (data.meta as Record<string, unknown>).count as number;
+      }
+      allRows = allRows.concat(rows);
+      if (rows.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+      if (offset >= 100000) break;
+    }
+
+    const computeAgg = (rows: Record<string, unknown>[], aggs: typeof aggregates) => {
+      const result: Record<string, unknown> = {};
+      for (const agg of aggs) {
+        const fn = (agg.function || '').toUpperCase();
+        const field = agg.field || '*';
+        const alias = agg.alias || `${fn}_${field}`;
+        if (fn === 'COUNT') {
+          result[alias] = field === '*' ? rows.length : rows.filter(r => r[field] != null).length;
+        } else {
+          const values = rows.map(r => parseFloat(String(r[field]))).filter(v => !isNaN(v));
+          if (values.length === 0) { result[alias] = null; continue; }
+          if (fn === 'SUM') result[alias] = Math.round(values.reduce((a, b) => a + b, 0) * 100) / 100;
+          else if (fn === 'AVG') result[alias] = Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100;
+          else if (fn === 'MIN') result[alias] = Math.min(...values);
+          else if (fn === 'MAX') result[alias] = Math.max(...values);
+          else result[alias] = null;
+        }
+      }
+      return result;
+    };
+
+    if (groupBy && groupBy.length > 0) {
+      const groups: Record<string, { _key: Record<string, unknown>; _rows: Record<string, unknown>[] }> = {};
+      for (const row of allRows) {
+        const key = groupBy.map(g => String(row[g] ?? 'NULL')).join('|');
+        if (!groups[key]) {
+          groups[key] = { _key: {}, _rows: [] };
+          for (const g of groupBy) groups[key]._key[g] = row[g];
+        }
+        groups[key]._rows.push(row);
+      }
+      const results = Object.values(groups).map(g => ({ ...g._key, ...computeAgg(g._rows, aggregates) }));
+      return { results, rows_scanned: allRows.length, total_count: totalCount };
+    }
+
+    return { results: [computeAgg(allRows, aggregates)], rows_scanned: allRows.length, total_count: totalCount };
+  }
+
+  /**
+   * Get the OpenAPI spec for this service via _spec endpoint.
+   * Supports compact mode, resource filtering, and model mode.
+   */
+  static async getApiSpec(
+    baseUrl: string,
+    auth: DFAuthConfig,
+    options: {
+      compact?: boolean;
+      resourceName?: string;
+      tables?: boolean;
+      model?: boolean;
+      refresh?: boolean;
+      format?: string;
+    } = {}
+  ): Promise<unknown> {
+    const params = new URLSearchParams();
+    if (options.compact) params.set('compact', 'true');
+    if (options.resourceName) params.set('resource_name', options.resourceName);
+    if (options.tables) params.set('tables', 'true');
+    if (options.model) params.set('model', 'true');
+    if (options.refresh) params.set('refresh', 'true');
+    if (options.format) params.set('format', options.format);
+    return this.request('GET', `${baseUrl}/_spec`, auth, params);
+  }
+
+  private static buildParams(options: Record<string, unknown>): URLSearchParams {
+    const params = new URLSearchParams();
+    Object.entries(options).forEach(([key, value]) => {
+      if (value === undefined || value === null) {
+        return;
+      }
+      if (Array.isArray(value)) {
+        params.set(key, value.join(','));
+      } else {
+        params.set(key, String(value));
+      }
+    });
+    return params;
+  }
+
+  private static async request(
+    method: string,
+    url: string,
+    auth: DFAuthConfig,
+    params?: URLSearchParams,
+    body?: Record<string, unknown>
+  ): Promise<unknown> {
+    if (!auth.sessionToken) {
+      throw new Error('Session token is required');
+    }
+
+    const target = new URL(url);
+
+    if (params) {
+      params.forEach((value, key) => target.searchParams.set(key, value));
+    }
+
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'X-DreamFactory-Session-Token': auth.sessionToken,
+    };
+
+    if (auth.apiKey) {
+      headers['X-DreamFactory-API-Key'] = auth.apiKey;
+    }
+
+    if (body) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(target, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(text || response.statusText);
+    }
+
+    return response.json();
+  }
+}

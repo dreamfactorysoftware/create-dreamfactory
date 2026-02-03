@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Development test directories
+dreamfactory-project/
+tmp/
+test-*/
+
+# Test files
+*.test.js
+*.test.ts
+*.spec.js
+*.spec.ts
+*-test.mjs
+test-*.mjs
+oauth-test.mjs
+
+# Internal documentation (not for users)
+FIXES-APPLIED.md
+LAUNCH-GUIDE.md
+PACKAGE-SUMMARY.md
+PUBLISHING.md
+QUICK-START.md
+READY-TO-PUBLISH.md
+SOCIAL-MEDIA-TEMPLATES.md
+TEST-RESULTS.md
+
+# Environment files
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.nyc_output/
+coverage/
+*.tgz

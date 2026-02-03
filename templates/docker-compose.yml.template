@@ -1,0 +1,95 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: dreamfactory
+      POSTGRES_PASSWORD: "{{POSTGRES_PASSWORD}}"
+      POSTGRES_DB: dreamfactory
+    volumes:
+      - df-postgres:/var/lib/postgresql/data
+    networks:
+      - dreamfactory
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dreamfactory"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  demo_db:
+    image: aa8y/postgres-dataset
+    environment:
+      DATASETS: world
+      POSTGRES_PASSWORD: "{{POSTGRES_PASSWORD}}"
+    networks:
+      - dreamfactory
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - dreamfactory
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SERVERNAME: localhost
+      DB_DRIVER: pgsql
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: dreamfactory
+      DB_PASSWORD: "{{POSTGRES_PASSWORD}}"
+      DB_DATABASE: dreamfactory
+      CACHE_DRIVER: redis
+      CACHE_HOST: redis
+      CACHE_PORT: 6379
+      CACHE_DATABASE: 0
+      APP_KEY: "{{APP_KEY}}"
+      APP_DEBUG: "false"
+      APP_LOG_LEVEL: warning
+      ADMIN_EMAIL: "{{ADMIN_EMAIL}}"
+      ADMIN_PASSWORD: "{{ADMIN_PASSWORD}}"
+      ADMIN_FIRST_NAME: Admin
+      ADMIN_LAST_NAME: User
+      ADMIN_PHONE: "1234567890"
+      ENABLE_MCP_DAEMON: "true"
+      MCP_DAEMON_HOST: 0.0.0.0
+      MCP_DAEMON_PORT: 8006
+      DREAMFACTORY_URL: "http://127.0.0.1"
+      DF_INSTALL: "npx-docker"
+    ports:
+      - "{{PORT}}:80"
+    volumes:
+      - df-storage:/opt/dreamfactory/storage
+    networks:
+      - dreamfactory
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/api/v2/system/environment"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+volumes:
+  df-storage:
+    driver: local
+  df-postgres:
+    driver: local
+
+networks:
+  dreamfactory:
+    driver: bridge

@@ -1,0 +1,39 @@
+# Source files (only ship dist/)
+src/
+tsconfig.json
+*.ts
+!*.d.ts
+
+# Development
+.git/
+.github/
+node_modules/
+coverage/
+.nyc_output/
+
+# Testing
+tests/
+test/
+*.test.js
+*.spec.js
+
+# Documentation drafts
+docs/*.draft.md
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.*
