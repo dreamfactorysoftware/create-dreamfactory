@@ -8,7 +8,10 @@
   },
   "files": [
     "dist",
-    "templates"
+    "templates",
+    "docs",
+    "CONTRIBUTING.md",
+    "ROADMAP.md"
   ],
   "scripts": {
     "build": "tsc",
