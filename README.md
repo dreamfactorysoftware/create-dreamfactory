@@ -281,6 +281,79 @@ The setup automatically configures Claude Desktop. To use:
    - "Get the top 10 most rented films"
    - "Find all customers who rented action movies"
 
+## Updating Your Installation
+
+### Update DreamFactory Core
+Get the latest DreamFactory features and bug fixes:
+
+```bash
+cd my-project
+
+# Pull latest Docker images
+docker compose pull
+
+# Restart with new images
+docker compose up -d
+
+# Verify update
+curl http://localhost:8080/api/v2/system/environment | jq '.platform.version_current'
+```
+
+**What gets updated:**
+- ✅ DreamFactory core application
+- ✅ MCP server (PHP package inside DreamFactory)
+- ✅ Security patches and bug fixes
+- ✅ New database connectors (if added to OSS)
+
+### Update MCP Daemon
+The MCP daemon (Node.js proxy in `daemon/` folder) rarely needs updates. When it does:
+
+**Option 1: Manual Update** (Quick)
+```bash
+cd my-project/daemon
+npm update  # Updates dependencies only
+```
+
+**Option 2: Fresh Install** (For major daemon changes)
+```bash
+# Run create command again in new directory
+npx @dreamfactory/create@latest my-project-v2
+# Copy .env from old project if desired
+```
+
+**Future:** v0.2.0 will include `npx @dreamfactory/create upgrade` command for seamless updates.
+
+### When to Update
+
+**Update DreamFactory immediately for:**
+- Security vulnerabilities
+- Critical bug fixes
+- New features you need
+
+**Update daemon only when:**
+- Release notes mention daemon changes
+- You encounter MCP connection issues
+- New authentication methods are added
+
+### Version Pinning (Production)
+
+For production stability, pin Docker image versions:
+
+```yaml
+# docker-compose.yml
+services:
+  web:
+    image: dreamfactorysoftware/df-docker:5.0.0  # Specific version
+    # Instead of: dreamfactorysoftware/df-docker:latest
+```
+
+Then update deliberately:
+```bash
+# Edit docker-compose.yml to new version
+docker compose pull
+docker compose up -d
+```
+
 ## Security Best Practices
 
 ### Production Checklist

@@ -21,8 +21,8 @@ Make DreamFactory the easiest way to give AI agents secure, governed access to d
 
 ## Upcoming Releases
 
-### v0.2.0 - Connection Wizard (March 2026)
-**Goal:** Enable users to connect their existing databases without manual configuration
+### v0.2.0 - Connection Wizard & Daemon Improvements (March 2026)
+**Goal:** Enable users to connect their existing databases and simplify updates
 
 **Features:**
 - [ ] Interactive database connection wizard
@@ -31,18 +31,44 @@ Make DreamFactory the easiest way to give AI agents secure, governed access to d
 - [ ] Auto-configuration of DreamFactory service
 - [ ] RBAC defaults (read-only, PII protection templates)
 - [ ] Update MCP config automatically
+- [ ] **MCP Daemon in Docker Image** - Move daemon into df-docker for automatic updates
+- [ ] **Upgrade Command** - `npx @dreamfactory/create upgrade` for template updates
+- [ ] Daemon published as `@dreamfactory/mcp-daemon` npm package (for advanced users)
 
 **Use Cases:**
 - "Connect my production PostgreSQL database to DreamFactory"
 - "Add my MySQL database with field-level restrictions"
 - "Link Oracle database to Claude AI via MCP"
+- "Update my project to the latest templates and daemon"
 
 **User Story:** *"I tried the demo, now I want to connect my actual database"*
 
-**Command:**
+**Commands:**
 ```bash
+# Connect new database
 npx @dreamfactory/connect
-# Interactive wizard walks through database setup
+
+# Upgrade existing project
+npx @dreamfactory/create upgrade my-project
+```
+
+**Architecture Improvement:**
+```
+Before (v0.1.0):
+User Project
+  ├── daemon/ (copied, manual updates)
+  └── Docker pulls: df-docker image
+
+After (v0.2.0):
+Docker Image: df-docker
+  ├── DreamFactory core
+  ├── df-mcp-server (PHP)
+  └── mcp-daemon (Node.js) ← Moved here!
+
+User Project
+  └── docker-compose.yml only
+
+Updates: docker compose pull (everything updates automatically)
 ```
 
 ---
