@@ -316,18 +316,16 @@ Direct database access exposes credentials to AI and lacks governance. See [Why 
 
 ### Can I try Commercial before buying?
 
-**Yes! Two options:**
+**Yes. We provide free access to community developers.**
 
-**1. Free Testing for NPX Package Users:**
-
-Email **[dspsupport@dreamfactory.com](mailto:dspsupport@dreamfactory.com?subject=Commercial%20Testing%20from%20NPX%20Package)** and mention:
-- You're using `@dreamfactory/create` (this NPX package)
-- Which connectors you need (Oracle, SQL Server, Snowflake, etc.)
+If you're using this NPX package and need enterprise connectors, email **[dspsupport@dreamfactory.com](mailto:dspsupport@dreamfactory.com?subject=NPX%20Package%20-%20Enterprise%20Connectors)** with:
+- Mention you're using `@dreamfactory/create`
+- Which connectors you need (Oracle, SQL Server, Snowflake, SAP HANA, etc.)
 - Your use case
 
-We'll provide free access to commercial Docker images for testing with setup guidance.
+You'll get commercial Docker images and setup guidance at no cost. We're looking for feedback from developers building AI applications.
 
-**2. Self-Service Trial:**
+**Standard trial:**
 
 [Enterprise trial signup](https://www.dreamfactory.com/trial) - no credit card required.
 

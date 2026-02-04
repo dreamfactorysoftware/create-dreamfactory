@@ -415,22 +415,16 @@ OSS supports PostgreSQL, MySQL, MongoDB. Need more?
   - Rate limiting & throttling
   - Performance monitoring
 
-### Get Started with Commercial
+### Need Oracle, SQL Server, or Other Enterprise Databases?
 
-**Want to test commercial features for free?**
+The commercial edition includes 20+ additional connectors. **We provide free access to community developers** - no payment required, we just want feedback.
 
-Email **[dspsupport@dreamfactory.com](mailto:dspsupport@dreamfactory.com?subject=Commercial%20Testing%20from%20NPX%20Package)** and mention:
-- You're using `@dreamfactory/create` (this NPX package)
-- Which database connectors you need (Oracle, SQL Server, Snowflake, etc.)
-- Your use case (AI agents, enterprise integration, etc.)
+If you need enterprise database connectors, email **[dspsupport@dreamfactory.com](mailto:dspsupport@dreamfactory.com?subject=NPX%20Package%20-%20Enterprise%20Connectors)** with:
+- You're using `@dreamfactory/create`
+- Which connectors you need (Oracle, SQL Server, Snowflake, SAP HANA, etc.)
+- Your use case
 
-**We'll provide:**
-- Free access to commercial Docker images for testing
-- Setup guidance for your specific databases
-- Same MCP integration with your commercial databases
-- Direct support during evaluation
-
-**After testing:** [Compare Editions](https://www.dreamfactory.com/compare) | [Contact Sales](https://www.dreamfactory.com/contact) | [Enterprise Trial](https://www.dreamfactory.com/trial)
+You'll get commercial Docker images and setup guidance at no cost. We're actively looking for feedback from developers building AI applications.
 
 ## Documentation
 
