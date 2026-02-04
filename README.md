@@ -7,6 +7,22 @@
 [![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](https://hub.docker.com/r/dreamfactorysoftware/df-docker)
 [![MCP](https://img.shields.io/badge/MCP-compatible-purple.svg)](https://modelcontextprotocol.io)
 
+## TL;DR
+
+**Give Claude AI (or any LLM) secure database access in 3 minutes:**
+
+```bash
+npx @dreamfactory/create my-project
+```
+
+**What you get:** Self-hosted REST API for your databases with field-level security, SQL injection protection, and Claude Desktop integration out of the box.
+
+**Perfect for:** AI agents, chatbots, LLM-powered analytics, RAG applications, agentic workflows.
+
+**Supported databases:** PostgreSQL, MySQL, MongoDB (OSS) | Oracle, SQL Server, Snowflake, SAP HANA (Commercial).
+
+---
+
 ## Problem
 
 Connecting AI agents directly to databases:
@@ -404,6 +420,7 @@ OSS supports PostgreSQL, MySQL, MongoDB. Need more?
 ## Documentation
 
 ### Guides Included with This Package
+- **[FAQ](./docs/FAQ.md)** - Frequently asked questions: AI integration, security, Claude Desktop, troubleshooting
 - **[AI Integration Guide](./docs/ai-integration.md)** - Complete guide: MCP, REST API patterns, security, RAG, agentic workflows
 - **[Security & RBAC](./docs/security-rbac.md)** - Field-level access control, PII protection, audit logging
 - **[Connecting Your Database](./docs/connecting-your-database.md)** - Step-by-step database configuration
