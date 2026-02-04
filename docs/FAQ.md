@@ -316,11 +316,24 @@ Direct database access exposes credentials to AI and lacks governance. See [Why 
 
 ### Can I try Commercial before buying?
 
-Yes! [Free trial available](https://www.dreamfactory.com/trial) - no credit card required.
+**Yes! Two options:**
+
+**1. Free Testing for NPX Package Users:**
+
+Email **[dspsupport@dreamfactory.com](mailto:dspsupport@dreamfactory.com?subject=Commercial%20Testing%20from%20NPX%20Package)** and mention:
+- You're using `@dreamfactory/create` (this NPX package)
+- Which connectors you need (Oracle, SQL Server, Snowflake, etc.)
+- Your use case
+
+We'll provide free access to commercial Docker images for testing with setup guidance.
+
+**2. Self-Service Trial:**
+
+[Enterprise trial signup](https://www.dreamfactory.com/trial) - no credit card required.
 
 ### What if I outgrow OSS?
 
-Upgrading is seamless - same Docker architecture, just different image. Your data, APIs, and configurations transfer directly.
+Upgrading is seamless - same Docker architecture, just different image. Your data, APIs, and configurations transfer directly. Contact dspsupport@dreamfactory.com for migration assistance.
 
 ---
 

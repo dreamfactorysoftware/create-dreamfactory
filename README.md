@@ -415,7 +415,22 @@ OSS supports PostgreSQL, MySQL, MongoDB. Need more?
   - Rate limiting & throttling
   - Performance monitoring
 
-[Try Commercial Free](https://www.dreamfactory.com/trial) | [Compare Editions](https://www.dreamfactory.com/compare) | [Contact Sales](https://www.dreamfactory.com/contact)
+### Get Started with Commercial
+
+**Want to test commercial features for free?**
+
+Email **[dspsupport@dreamfactory.com](mailto:dspsupport@dreamfactory.com?subject=Commercial%20Testing%20from%20NPX%20Package)** and mention:
+- You're using `@dreamfactory/create` (this NPX package)
+- Which database connectors you need (Oracle, SQL Server, Snowflake, etc.)
+- Your use case (AI agents, enterprise integration, etc.)
+
+**We'll provide:**
+- Free access to commercial Docker images for testing
+- Setup guidance for your specific databases
+- Same MCP integration with your commercial databases
+- Direct support during evaluation
+
+**After testing:** [Compare Editions](https://www.dreamfactory.com/compare) | [Contact Sales](https://www.dreamfactory.com/contact) | [Enterprise Trial](https://www.dreamfactory.com/trial)
 
 ## Documentation
 
